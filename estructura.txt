@@ -23,6 +23,11 @@ E:.
 ³   ³   trace
 ³   ³   
 ³   ÃÄÄÄcache
+³   ³   ³   .tsbuildinfo
+³   ³   ³   
+³   ³   ÃÄÄÄeslint
+³   ³   ³       .cache_1ceph7n
+³   ³   ³       
 ³   ³   ÃÄÄÄswc
 ³   ³   ³   ÀÄÄÄplugins
 ³   ³   ³       ÀÄÄÄv7_windows_x86_64_0.106.15
@@ -31,6 +36,9 @@ E:.
 ³   ³       ³       0.pack.gz
 ³   ³       ³       1.pack.gz
 ³   ³       ³       10.pack.gz
+³   ³       ³       11.pack.gz
+³   ³       ³       12.pack.gz
+³   ³       ³       13.pack.gz
 ³   ³       ³       2.pack.gz
 ³   ³       ³       3.pack.gz
 ³   ³       ³       4.pack.gz
@@ -47,17 +55,45 @@ E:.
 ³   ³       ³       index.pack.gz
 ³   ³       ³       index.pack.gz.old
 ³   ³       ³       
-³   ³       ÀÄÄÄserver-development
-³   ³               0.pack.gz
-³   ³               1.pack.gz
-³   ³               2.pack.gz
-³   ³               3.pack.gz
-³   ³               4.pack.gz
-³   ³               5.pack.gz
-³   ³               6.pack.gz
-³   ³               7.pack.gz
-³   ³               index.pack.gz
-³   ³               index.pack.gz.old
+³   ³       ÃÄÄÄclient-production
+³   ³       ³       0.pack
+³   ³       ³       1.pack
+³   ³       ³       2.pack
+³   ³       ³       3.pack
+³   ³       ³       4.pack
+³   ³       ³       index.pack
+³   ³       ³       index.pack.old
+³   ³       ³       
+³   ³       ÃÄÄÄedge-server-production
+³   ³       ³       0.pack
+³   ³       ³       index.pack
+³   ³       ³       
+³   ³       ÃÄÄÄserver-development
+³   ³       ³       0.pack.gz
+³   ³       ³       1.pack.gz
+³   ³       ³       10.pack.gz
+³   ³       ³       11.pack.gz
+³   ³       ³       12.pack.gz
+³   ³       ³       13.pack.gz
+³   ³       ³       14.pack.gz
+³   ³       ³       15.pack.gz
+³   ³       ³       16.pack.gz
+³   ³       ³       17.pack.gz
+³   ³       ³       18.pack.gz
+³   ³       ³       2.pack.gz
+³   ³       ³       3.pack.gz
+³   ³       ³       4.pack.gz
+³   ³       ³       5.pack.gz
+³   ³       ³       6.pack.gz
+³   ³       ³       7.pack.gz
+³   ³       ³       8.pack.gz
+³   ³       ³       9.pack.gz
+³   ³       ³       index.pack.gz
+³   ³       ³       index.pack.gz.old
+³   ³       ³       
+³   ³       ÀÄÄÄserver-production
+³   ³               0.pack
+³   ³               index.pack
 ³   ³               
 ³   ÃÄÄÄserver
 ³   ³   ³   app-paths-manifest.json
@@ -76,13 +112,41 @@ E:.
 ³   ³   ³   ³   page.js
 ³   ³   ³   ³   page_client-reference-manifest.js
 ³   ³   ³   ³   
+³   ³   ³   ÃÄÄÄadmin
+³   ³   ³   ³   ÀÄÄÄconfiguracion
+³   ³   ³   ³           page.js
+³   ³   ³   ³           page_client-reference-manifest.js
+³   ³   ³   ³           
 ³   ³   ³   ÃÄÄÄapi
+³   ³   ³   ³   ÃÄÄÄadmin
+³   ³   ³   ³   ³   ÀÄÄÄconfiguracion
+³   ³   ³   ³   ³           route.js
+³   ³   ³   ³   ³           
+³   ³   ³   ³   ÃÄÄÄaula-virtual
+³   ³   ³   ³   ³       route.js
+³   ³   ³   ³   ³       
 ³   ³   ³   ³   ÀÄÄÄauth
 ³   ³   ³   ³       ÀÄÄÄ[...nextauth]
 ³   ³   ³   ³               route.js
 ³   ³   ³   ³               
+³   ³   ³   ÃÄÄÄaula-virtual
+³   ³   ³   ³       page.js
+³   ³   ³   ³       page_client-reference-manifest.js
+³   ³   ³   ³       
+³   ³   ³   ÃÄÄÄcursos
+³   ³   ³   ³       page.js
+³   ³   ³   ³       page_client-reference-manifest.js
+³   ³   ³   ³       
 ³   ³   ³   ÃÄÄÄfavicon.ico
 ³   ³   ³   ³       route.js
+³   ³   ³   ³       
+³   ³   ³   ÃÄÄÄmembresias
+³   ³   ³   ³       page.js
+³   ³   ³   ³       page_client-reference-manifest.js
+³   ³   ³   ³       
+³   ³   ³   ÃÄÄÄsimulador-oece
+³   ³   ³   ³       page.js
+³   ³   ³   ³       page_client-reference-manifest.js
 ³   ³   ³   ³       
 ³   ³   ³   ÀÄÄÄ_not-found
 ³   ³   ³           page.js
@@ -118,6 +182,22 @@ E:.
 ³   ³   ³       ³   layout.js
 ³   ³   ³       ³   page.js
 ³   ³   ³       ³   
+³   ³   ³       ÃÄÄÄadmin
+³   ³   ³       ³   ÀÄÄÄconfiguracion
+³   ³   ³       ³           page.js
+³   ³   ³       ³           
+³   ³   ³       ÃÄÄÄaula-virtual
+³   ³   ³       ³       page.js
+³   ³   ³       ³       
+³   ³   ³       ÃÄÄÄcursos
+³   ³   ³       ³       page.js
+³   ³   ³       ³       
+³   ³   ³       ÃÄÄÄmembresias
+³   ³   ³       ³       page.js
+³   ³   ³       ³       
+³   ³   ³       ÃÄÄÄsimulador-oece
+³   ³   ³       ³       page.js
+³   ³   ³       ³       
 ³   ³   ³       ÀÄÄÄ_not-found
 ³   ³   ³               page.js
 ³   ³   ³               
@@ -134,15 +214,97 @@ E:.
 ³   ³   ³       463dafcda517f24f-s.p.woff
 ³   ³   ³       
 ³   ³   ÀÄÄÄwebpack
+³   ³       ³   109df93e8a03df18.webpack.hot-update.json
+³   ³       ³   10eb7ecb8478719e.webpack.hot-update.json
+³   ³       ³   1143eb714c11733e.webpack.hot-update.json
+³   ³       ³   1bcd3474369b045e.webpack.hot-update.json
+³   ³       ³   29023cb49f003e90.webpack.hot-update.json
+³   ³       ³   3342699653148d61.webpack.hot-update.json
+³   ³       ³   3e35cb2555a060c6.webpack.hot-update.json
+³   ³       ³   5c5fe78226ec72ff.webpack.hot-update.json
+³   ³       ³   615cb3122a94906d.webpack.hot-update.json
 ³   ³       ³   633457081244afec._.hot-update.json
-³   ³       ³   939c93c660a52e3f.webpack.hot-update.json
-³   ³       ³   c9e05c54043acb6a.webpack.hot-update.json
-³   ³       ³   webpack.939c93c660a52e3f.hot-update.js
-³   ³       ³   webpack.c9e05c54043acb6a.hot-update.js
+³   ³       ³   74461c8bc5135325.webpack.hot-update.json
+³   ³       ³   9311a846b11d644b.webpack.hot-update.json
+³   ³       ³   9e493597dcc689bc.webpack.hot-update.json
+³   ³       ³   a10e1280ddd2ad5a.webpack.hot-update.json
+³   ³       ³   a16aa20a72d2fe01.webpack.hot-update.json
+³   ³       ³   a8ede0482ae8bd42.webpack.hot-update.json
+³   ³       ³   afbc17e21b86b9fb.webpack.hot-update.json
+³   ³       ³   b2f7d42ab4ff09a5.webpack.hot-update.json
+³   ³       ³   b3375904f75748f7.webpack.hot-update.json
+³   ³       ³   be001ee5f4aa1de7.webpack.hot-update.json
+³   ³       ³   be31dea1fc46b845.webpack.hot-update.json
+³   ³       ³   c54ec7aabe4645de.webpack.hot-update.json
+³   ³       ³   d448a4e50caf7647.webpack.hot-update.json
+³   ³       ³   dfaed80de76d5271.webpack.hot-update.json
+³   ³       ³   e9294d88413e4cac.webpack.hot-update.json
+³   ³       ³   ed84b74c811a05c0.webpack.hot-update.json
+³   ³       ³   f013ec936d216f5d.webpack.hot-update.json
+³   ³       ³   f5e834a7193021cb.webpack.hot-update.json
+³   ³       ³   f92b7b0d8a2fc2f0.webpack.hot-update.json
+³   ³       ³   fbf0e0c160e7fc05.webpack.hot-update.json
+³   ³       ³   webpack.109df93e8a03df18.hot-update.js
+³   ³       ³   webpack.10eb7ecb8478719e.hot-update.js
+³   ³       ³   webpack.1143eb714c11733e.hot-update.js
+³   ³       ³   webpack.1bcd3474369b045e.hot-update.js
+³   ³       ³   webpack.29023cb49f003e90.hot-update.js
+³   ³       ³   webpack.3342699653148d61.hot-update.js
+³   ³       ³   webpack.3e35cb2555a060c6.hot-update.js
+³   ³       ³   webpack.5c5fe78226ec72ff.hot-update.js
+³   ³       ³   webpack.615cb3122a94906d.hot-update.js
+³   ³       ³   webpack.74461c8bc5135325.hot-update.js
+³   ³       ³   webpack.9311a846b11d644b.hot-update.js
+³   ³       ³   webpack.9e493597dcc689bc.hot-update.js
+³   ³       ³   webpack.a10e1280ddd2ad5a.hot-update.js
+³   ³       ³   webpack.a16aa20a72d2fe01.hot-update.js
+³   ³       ³   webpack.a8ede0482ae8bd42.hot-update.js
+³   ³       ³   webpack.afbc17e21b86b9fb.hot-update.js
+³   ³       ³   webpack.b2f7d42ab4ff09a5.hot-update.js
+³   ³       ³   webpack.b3375904f75748f7.hot-update.js
+³   ³       ³   webpack.be001ee5f4aa1de7.hot-update.js
+³   ³       ³   webpack.be31dea1fc46b845.hot-update.js
+³   ³       ³   webpack.c54ec7aabe4645de.hot-update.js
+³   ³       ³   webpack.d448a4e50caf7647.hot-update.js
+³   ³       ³   webpack.dfaed80de76d5271.hot-update.js
+³   ³       ³   webpack.e9294d88413e4cac.hot-update.js
+³   ³       ³   webpack.ed84b74c811a05c0.hot-update.js
+³   ³       ³   webpack.f013ec936d216f5d.hot-update.js
+³   ³       ³   webpack.f5e834a7193021cb.hot-update.js
+³   ³       ³   webpack.f92b7b0d8a2fc2f0.hot-update.js
+³   ³       ³   webpack.fbf0e0c160e7fc05.hot-update.js
 ³   ³       ³   
 ³   ³       ÀÄÄÄapp
-³   ³               layout.939c93c660a52e3f.hot-update.js
-³   ³               
+³   ³           ³   layout.109df93e8a03df18.hot-update.js
+³   ³           ³   layout.10eb7ecb8478719e.hot-update.js
+³   ³           ³   layout.1143eb714c11733e.hot-update.js
+³   ³           ³   layout.1bcd3474369b045e.hot-update.js
+³   ³           ³   layout.29023cb49f003e90.hot-update.js
+³   ³           ³   layout.3e35cb2555a060c6.hot-update.js
+³   ³           ³   layout.5c5fe78226ec72ff.hot-update.js
+³   ³           ³   layout.615cb3122a94906d.hot-update.js
+³   ³           ³   layout.74461c8bc5135325.hot-update.js
+³   ³           ³   layout.9311a846b11d644b.hot-update.js
+³   ³           ³   layout.9e493597dcc689bc.hot-update.js
+³   ³           ³   layout.a10e1280ddd2ad5a.hot-update.js
+³   ³           ³   layout.a8ede0482ae8bd42.hot-update.js
+³   ³           ³   layout.afbc17e21b86b9fb.hot-update.js
+³   ³           ³   layout.b2f7d42ab4ff09a5.hot-update.js
+³   ³           ³   layout.b3375904f75748f7.hot-update.js
+³   ³           ³   layout.be001ee5f4aa1de7.hot-update.js
+³   ³           ³   layout.be31dea1fc46b845.hot-update.js
+³   ³           ³   layout.d448a4e50caf7647.hot-update.js
+³   ³           ³   layout.dfaed80de76d5271.hot-update.js
+³   ³           ³   layout.e9294d88413e4cac.hot-update.js
+³   ³           ³   layout.f5e834a7193021cb.hot-update.js
+³   ³           ³   layout.fbf0e0c160e7fc05.hot-update.js
+³   ³           ³   page.5c5fe78226ec72ff.hot-update.js
+³   ³           ³   page.615cb3122a94906d.hot-update.js
+³   ³           ³   
+³   ³           ÀÄÄÄadmin
+³   ³               ÀÄÄÄconfiguracion
+³   ³                       page.be31dea1fc46b845.hot-update.js
+³   ³                       
 ³   ÀÄÄÄtypes
 ³       ³   package.json
 ³       ³   
@@ -150,11 +312,34 @@ E:.
 ³           ³   layout.ts
 ³           ³   page.ts
 ³           ³   
-³           ÀÄÄÄapi
-³               ÀÄÄÄauth
-³                   ÀÄÄÄ[...nextauth]
-³                           route.ts
-³                           
+³           ÃÄÄÄadmin
+³           ³   ÀÄÄÄconfiguracion
+³           ³           page.ts
+³           ³           
+³           ÃÄÄÄapi
+³           ³   ÃÄÄÄadmin
+³           ³   ³   ÀÄÄÄconfiguracion
+³           ³   ³           route.ts
+³           ³   ³           
+³           ³   ÃÄÄÄaula-virtual
+³           ³   ³       route.ts
+³           ³   ³       
+³           ³   ÀÄÄÄauth
+³           ³       ÀÄÄÄ[...nextauth]
+³           ³               route.ts
+³           ³               
+³           ÃÄÄÄaula-virtual
+³           ³       page.ts
+³           ³       
+³           ÃÄÄÄcursos
+³           ³       page.ts
+³           ³       
+³           ÃÄÄÄmembresias
+³           ³       page.ts
+³           ³       
+³           ÀÄÄÄsimulador-oece
+³                   page.ts
+³                   
 ÃÄÄÄnode_modules
 ³   ³   .package-lock.json
 ³   ³   
@@ -255,6 +440,8 @@ E:.
 ³   ³       ³   index.js
 ³   ³       ³   package.json
 ³   ³       ³   query_engine-windows.dll.node
+³   ³       ³   query_engine-windows.dll.node.tmp13432
+³   ³       ³   query_engine-windows.dll.node.tmp23872
 ³   ³       ³   schema.prisma
 ³   ³       ³   wasm.d.ts
 ³   ³       ³   wasm.js
@@ -28846,43 +29033,148 @@ E:.
 ÃÄÄÄprisma
 ³       schema.prisma
 ³       
+ÃÄÄÄpublic
+³   ÀÄÄÄuploads
+³       ÃÄÄÄcursos
+³       ³       1795058457704-8-Sistemas-Administrativo-_-SIAF-_-SIGA-SEACE.png
+³       ³       
+³       ÃÄÄÄempresa
+³       ³       1795058378318-logo.png
+³       ³       1795059196512-favicon.ico
+³       ³       1795059201687-logoicg.png
+³       ³       logo.png
+³       ³       
+³       ÀÄÄÄsliders
+³               1795058565561-96-Gestion-y-evaluacion-de-aprendizajes.png
+³               1795058572194-2.-Administracion-y-Gestion-Publica.png
+³               1795058575705-8-Sistemas-Administrativo-_-SIAF-_-SIGA-SEACE.png
+³               1795058578216-10-Atencion-al-usuario-en-la-gestion-publica.png
+³               1795059210118-SLIDERS_WEB06.png
+³               
 ÀÄÄÄsrc
+    ³   estructura.txt
+    ³   
     ÃÄÄÄapp
     ³   ³   favicon.ico
     ³   ³   globals.css
     ³   ³   layout.tsx
     ³   ³   page.tsx
     ³   ³   
+    ³   ÃÄÄÄadmin
+    ³   ³   ÀÄÄÄconfiguracion
+    ³   ³           page.tsx
+    ³   ³           
     ³   ÃÄÄÄapi
+    ³   ³   ÃÄÄÄadmin
+    ³   ³   ³   ÀÄÄÄconfiguracion
+    ³   ³   ³           route.ts
+    ³   ³   ³           
+    ³   ³   ÃÄÄÄaula-virtual
+    ³   ³   ³       route.ts
+    ³   ³   ³       
     ³   ³   ÃÄÄÄauth
     ³   ³   ³   ÀÄÄÄ[...nextauth]
     ³   ³   ³           route.ts
     ³   ³   ³           
-    ³   ³   ÀÄÄÄcertificados
-    ³   ³       ÀÄÄÄverificar
+    ³   ³   ÃÄÄÄcertificados
+    ³   ³   ³   ÀÄÄÄverificar
+    ³   ³   ³           route.ts
+    ³   ³   ³           
+    ³   ³   ÃÄÄÄcheckout
+    ³   ³   ³       route.ts
+    ³   ³   ³       
+    ³   ³   ÃÄÄÄdocente
+    ³   ³   ³       route.ts
+    ³   ³   ³       
+    ³   ³   ÃÄÄÄpagos
+    ³   ³   ³   ÀÄÄÄwebhook
+    ³   ³   ³           route.ts
+    ³   ³   ³           
+    ³   ³   ÀÄÄÄupload
+    ³   ³       ³   route.ts
+    ³   ³       ³   
+    ³   ³       ÀÄÄÄ[...path]
     ³   ³               route.ts
     ³   ³               
-    ³   ÀÄÄÄfonts
-    ³           GeistMonoVF.woff
-    ³           GeistVF.woff
-    ³           
+    ³   ÃÄÄÄaula-virtual
+    ³   ³       page.tsx
+    ³   ³       
+    ³   ÃÄÄÄcheckout
+    ³   ³       page.tsx
+    ³   ³       
+    ³   ÃÄÄÄcursos
+    ³   ³       page.tsx
+    ³   ³       
+    ³   ÃÄÄÄdocente
+    ³   ³       page.tsx
+    ³   ³       
+    ³   ÃÄÄÄfonts
+    ³   ³       GeistMonoVF.woff
+    ³   ³       GeistVF.woff
+    ³   ³       
+    ³   ÃÄÄÄmembresias
+    ³   ³       page.tsx
+    ³   ³       
+    ³   ÃÄÄÄpanel
+    ³   ³   ÀÄÄÄadministrador
+    ³   ³           page.tsx
+    ³   ³           
+    ³   ÃÄÄÄsimulador-oece
+    ³   ³       page.tsx
+    ³   ³       
+    ³   ÀÄÄÄverificar
+    ³       ÀÄÄÄ[codigo]
+    ³               page.tsx
+    ³               
     ÃÄÄÄcomponents
+    ³   ÃÄÄÄadmin
+    ³   ³       DropzoneArchivo.tsx
+    ³   ³       TabCursosMateriales.tsx
+    ³   ³       TabEmpresaSliders.tsx
+    ³   ³       TabMembresiasSimuladores.tsx
+    ³   ³       TabMigracionCertificados.tsx
+    ³   ³       TabPagosFinanzas.tsx
+    ³   ³       TabTemporadasSecciones.tsx
+    ³   ³       TabUsuariosCorreos.tsx
+    ³   ³       
+    ³   ÃÄÄÄaula
+    ³   ³       ReproductorSimulador.tsx
+    ³   ³       VisorSeccionAula.tsx
+    ³   ³       
     ³   ÃÄÄÄauth
     ³   ³       AuthHeaderActions.tsx
     ³   ³       
     ³   ÃÄÄÄcertificados
     ³   ³       VerificadorCertificado.tsx
     ³   ³       
+    ³   ÃÄÄÄcheckout
+    ³   ³       FormularioPagoManual.tsx
+    ³   ³       
+    ³   ÃÄÄÄdocente
+    ³   ³       TabAsistenciaMeet.tsx
+    ³   ³       TabEdicionDocente.tsx
+    ³   ³       TabNotasComentarios.tsx
+    ³   ³       
     ³   ÃÄÄÄhome
+    ³   ³       BotonesFlotantesAyuda.tsx
     ³   ³       CatalogoInteractivoLanding.tsx
+    ³   ³       FooterPublico.tsx
+    ³   ³       HeaderPublico.tsx
+    ³   ³       HeroSliderPortada.tsx
     ³   ³       
     ³   ÀÄÄÄproviders
     ³           NextAuthProvider.tsx
     ³           
     ÃÄÄÄlib
-    ³       auth.ts
-    ³       prisma.ts
-    ³       
+    ³   ³   auth.ts
+    ³   ³   prisma.ts
+    ³   ³   
+    ³   ÃÄÄÄpagos
+    ³   ³       activarServiciosPedido.ts
+    ³   ³       
+    ³   ÀÄÄÄpublico
+    ³           cargarDatosPublicos.ts
+    ³           
     ÀÄÄÄtypes
             next-auth.d.ts
             

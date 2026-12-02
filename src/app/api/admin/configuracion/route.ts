@@ -4,6 +4,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { activarServiciosPedido } from "@/lib/pagos/activarServiciosPedido";
+import { eliminarArchivoLocal } from "@/lib/uploads/eliminarArchivoLocal";
+
 async function verificarAdminOSoporte() {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) return null;
@@ -24,22 +26,37 @@ async function verificarAdminOSoporte() {
     return usuario;
 }
 
+function limpiarTextoUtf8(valor: unknown): string {
+    return String(valor ?? "")
+        .replace(/\u0000/g, "")
+        .replace(/^\uFEFF/, "")
+        .trim();
+}
+
 function parseFechaPeru(fechaStr: string): Date | null {
     if (!fechaStr) return null;
-    const limpia = String(fechaStr).trim();
+    const limpia = limpiarTextoUtf8(fechaStr);
     const partes = limpia.split(/[\/\-]/);
     if (partes.length === 3) {
         if (partes[0].length === 4) {
-            return new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+            return new Date(
+                Number(partes[0]),
+                Number(partes[1]) - 1,
+                Number(partes[2])
+            );
         }
-        return new Date(Number(partes[2]), Number(partes[1]) - 1, Number(partes[0]));
+        return new Date(
+            Number(partes[2]),
+            Number(partes[1]) - 1,
+            Number(partes[0])
+        );
     }
     const d = new Date(limpia);
     return isNaN(d.getTime()) ? null : d;
 }
 
 function extraerNombreYDni(texto: string, codigoFallback?: string) {
-    const limpio = String(texto || "").trim();
+    const limpio = limpiarTextoUtf8(texto);
     const match = limpio.match(/^(.+?)\s*\((\d{6,12})\)\s*$/);
     if (match) {
         return {
@@ -47,11 +64,13 @@ function extraerNombreYDni(texto: string, codigoFallback?: string) {
             dni: match[2].trim(),
         };
     }
-    // Si el DNI viene después del guion en el código (ej: 25489-41647880)
-    const matchCodigo = String(codigoFallback || "").match(/-(\d{7,10})$/);
+    const matchCodigo = limpiarTextoUtf8(codigoFallback).match(/-(\d{7,10})$/);
     return {
-        nombreCompleto: limpio.replace(/\(\d+\)/g, "").trim() || "TITULAR REGISTRADO",
-        dni: matchCodigo ? matchCodigo[1] : `SIN-DNI-${Date.now().toString().slice(-5)}`,
+        nombreCompleto:
+            limpio.replace(/\(\d+\)/g, "").trim() || "TITULAR REGISTRADO",
+        dni: matchCodigo
+            ? matchCodigo[1]
+            : `SIN-DNI-${Date.now().toString().slice(-5)}`,
     };
 }
 
@@ -89,7 +108,12 @@ export async function GET() {
                         orderBy: { orden: "asc" },
                         include: {
                             evaluaciones: {
-                                include: { preguntas: { include: { opciones: true } } },
+                                include: {
+                                    preguntas: {
+                                        orderBy: { orden: "asc" },
+                                        include: { opciones: { orderBy: { orden: "asc" } } },
+                                    },
+                                },
                             },
                             lecciones: {
                                 orderBy: { orden: "asc" },
@@ -99,6 +123,7 @@ export async function GET() {
                                     evaluaciones: {
                                         include: {
                                             preguntas: {
+                                                orderBy: { orden: "asc" },
                                                 include: { opciones: { orderBy: { orden: "asc" } } },
                                             },
                                         },
@@ -119,7 +144,13 @@ export async function GET() {
                     temporada: true,
                     curso: true,
                     docente: {
-                        select: { id: true, name: true, nombres: true, apellidos: true, email: true },
+                        select: {
+                            id: true,
+                            name: true,
+                            nombres: true,
+                            apellidos: true,
+                            email: true,
+                        },
                     },
                     planesMembresiaPermitidos: { include: { planSuscripcion: true } },
                     simuladoresPermitidos: { include: { planSimulacro: true } },
@@ -137,7 +168,12 @@ export async function GET() {
                     membresiasDondeSeIncluye: { include: { planSuscripcion: true } },
                     cursosVinculados: { include: { curso: true } },
                     evaluacionesSimulacro: {
-                        include: { preguntas: { include: { opciones: true } } },
+                        include: {
+                            preguntas: {
+                                orderBy: { orden: "asc" },
+                                include: { opciones: { orderBy: { orden: "asc" } } },
+                            },
+                        },
                     },
                 },
                 orderBy: { precio: "asc" },
@@ -153,9 +189,17 @@ export async function GET() {
                     pedido: {
                         include: {
                             estudiante: {
-                                select: { name: true, nombres: true, apellidos: true, email: true, dni: true },
+                                select: {
+                                    name: true,
+                                    nombres: true,
+                                    apellidos: true,
+                                    email: true,
+                                    dni: true,
+                                },
                             },
-                            items: { include: { seccion: { include: { temporada: true } } } },
+                            items: {
+                                include: { seccion: { include: { temporada: true } } },
+                            },
                         },
                     },
                 },
@@ -261,8 +305,10 @@ export async function POST(request: Request) {
                     logoUrl: datos.logoUrl || "/empresa/logo.png",
                     direccionFisica: datos.direccionFisica,
                     correoContacto: datos.correoContacto,
-                    telefonoWhatsappAsesoria: datos.telefonoWhatsappAsesoria || "51983495578",
-                    telefonoWhatsappAlumnos: datos.telefonoWhatsappAlumnos || "51990945941",
+                    telefonoWhatsappAsesoria:
+                        datos.telefonoWhatsappAsesoria || "51983495578",
+                    telefonoWhatsappAlumnos:
+                        datos.telefonoWhatsappAlumnos || "51990945941",
                     telefonoWhatsappCambioCorreo:
                         datos.telefonoWhatsappCambioCorreo || "51949329563",
                     mensajeBaseCambioCorreo:
@@ -270,7 +316,8 @@ export async function POST(request: Request) {
                         "Hola, solicito restaurar mi cuenta a un nuevo correo Gmail.",
                     codigoCertificacionIsoDefault:
                         datos.codigoCertificacionIsoDefault || "ISO 9001:2015",
-                    firmaDirectorUrl: datos.firmaDirectorUrl || "/firmas/firma-director.png",
+                    firmaDirectorUrl:
+                        datos.firmaDirectorUrl || "/firmas/firma-director.png",
                     mostrarCintilloSuperior: Boolean(datos.mostrarCintilloSuperior),
                     textoCintilloSuperior: datos.textoCintilloSuperior,
                 },
@@ -279,41 +326,44 @@ export async function POST(request: Request) {
         }
 
         if (accion === "GUARDAR_SLIDER") {
+            const payloadSlider = {
+                titulo: datos.titulo,
+                subtitulo: datos.subtitulo || null,
+                etiquetaSuperior:
+                    datos.etiquetaSuperior || "FORMACIÓN PROFESIONAL • PERÚ",
+                imagenFondoUrl: datos.imagenFondoUrl || "/sliders/slider-1.jpg",
+                textoBotonPrincipal: datos.textoBotonPrincipal || "Explorar cursos",
+                enlaceBotonPrincipal: datos.enlaceBotonPrincipal || "/cursos",
+                textoBotonSecundario: datos.textoBotonSecundario || null,
+                enlaceBotonSecundario: datos.enlaceBotonSecundario || null,
+            };
+
             if (datos.id) {
                 const slider = await prisma.sliderPortada.update({
                     where: { id: datos.id },
-                    data: {
-                        titulo: datos.titulo,
-                        subtitulo: datos.subtitulo,
-                        etiquetaSuperior: datos.etiquetaSuperior,
-                        imagenFondoUrl: datos.imagenFondoUrl,
-                        textoBotonPrincipal: datos.textoBotonPrincipal,
-                        enlaceBotonPrincipal: datos.enlaceBotonPrincipal,
-                    },
+                    data: payloadSlider,
                 });
                 return NextResponse.json({ ok: true, slider });
             }
             const slider = await prisma.sliderPortada.create({
-                data: {
-                    titulo: datos.titulo,
-                    subtitulo: datos.subtitulo,
-                    etiquetaSuperior: datos.etiquetaSuperior || "FORMACIÓN PROFESIONAL",
-                    imagenFondoUrl: datos.imagenFondoUrl || "/sliders/slider-1.jpg",
-                    textoBotonPrincipal: datos.textoBotonPrincipal || "Explorar cursos",
-                    enlaceBotonPrincipal: datos.enlaceBotonPrincipal || "#cursos-y-diplomados",
-                    activo: true,
-                },
+                data: { ...payloadSlider, activo: true },
             });
             return NextResponse.json({ ok: true, slider });
         }
 
         if (accion === "ELIMINAR_SLIDER") {
-            await prisma.sliderPortada.delete({ where: { id: datos.id } });
+            const sliderAEliminar = await prisma.sliderPortada.findUnique({
+                where: { id: datos.id },
+            });
+            if (sliderAEliminar) {
+                await prisma.sliderPortada.delete({ where: { id: datos.id } });
+                await eliminarArchivoLocal(sliderAEliminar.imagenFondoUrl);
+            }
             return NextResponse.json({ ok: true });
         }
 
         // =========================================================================
-        // 2. CATEGORÍAS Y CURSOS MAESTROS (CREAR, EDITAR, ELIMINAR)
+        // 2. CATEGORÍAS, CURSOS MAESTROS, MÓDULOS, SESIONES Y MATERIALES
         // =========================================================================
         if (accion === "GUARDAR_CATEGORIA") {
             if (datos.id) {
@@ -360,6 +410,10 @@ export async function POST(request: Request) {
                         resumen: datos.resumen || datos.titulo,
                         imagenPortada: datos.imagenPortada,
                         videoPresentacionUrl: datos.videoPresentacionUrl,
+                        idioma: datos.idioma || "Español",
+                        tamanoMaxArchivoEstudianteMb: Number(
+                            datos.tamanoMaxArchivoEstudianteMb || 15
+                        ),
                         horasAcademicas: Number(datos.horasAcademicas || 40),
                         tipoHoras: datos.tipoHoras || "PEDAGOGICAS",
                         creditos: Number(datos.creditos || 0),
@@ -395,6 +449,10 @@ export async function POST(request: Request) {
                     descripcionCompleta: datos.descripcionCompleta || datos.resumen || "",
                     imagenPortada: datos.imagenPortada || "/cursos/default-curso.jpg",
                     videoPresentacionUrl: datos.videoPresentacionUrl,
+                    idioma: datos.idioma || "Español",
+                    tamanoMaxArchivoEstudianteMb: Number(
+                        datos.tamanoMaxArchivoEstudianteMb || 15
+                    ),
                     tipoPrograma: datos.tipoPrograma || "CURSO",
                     modalidad: datos.modalidad || "SINCRONO",
                     estado: "PUBLICADO",
@@ -441,8 +499,41 @@ export async function POST(request: Request) {
         }
 
         if (accion === "ELIMINAR_CURSO_MAESTRO") {
-            await prisma.cursoPrograma.delete({ where: { id: datos.id } });
+            const cursoAEliminar = await prisma.cursoPrograma.findUnique({
+                where: { id: datos.id },
+            });
+            if (cursoAEliminar) {
+                await prisma.cursoPrograma.delete({ where: { id: datos.id } });
+                await eliminarArchivoLocal(cursoAEliminar.imagenPortada);
+            }
             return NextResponse.json({ ok: true });
+        }
+
+        if (accion === "AGREGAR_MODULO_CURSO") {
+            const modulo = await prisma.moduloCurso.create({
+                data: {
+                    cursoId: datos.cursoId,
+                    titulo: datos.titulo || "Nuevo Módulo",
+                    descripcion: datos.descripcion || "",
+                    orden: Number(datos.orden || 1),
+                },
+            });
+            return NextResponse.json({ ok: true, modulo });
+        }
+
+        if (accion === "AGREGAR_SESION_MODULO") {
+            const leccion = await prisma.leccionCurso.create({
+                data: {
+                    moduloId: datos.moduloId,
+                    numeroSesionGlobal: Number(datos.numeroSesionGlobal || 1),
+                    titulo: datos.titulo || "Nueva Sesión",
+                    temasDetalle: datos.temasDetalle || "",
+                    videoUrl: datos.videoUrl || null,
+                    duracionMinutos: Number(datos.duracionMinutos || 45),
+                    orden: Number(datos.numeroSesionGlobal || 1),
+                },
+            });
+            return NextResponse.json({ ok: true, leccion });
         }
 
         if (accion === "ELIMINAR_SESION_MODULO") {
@@ -456,7 +547,8 @@ export async function POST(request: Request) {
                     where: { id: datos.leccionId },
                     data: {
                         titulo: datos.tituloSesion || undefined,
-                        videoUrl: datos.videoUrl || null,
+                        videoUrl:
+                            datos.videoUrl !== undefined ? datos.videoUrl || null : undefined,
                     },
                 });
             }
@@ -486,8 +578,32 @@ export async function POST(request: Request) {
             return NextResponse.json({ ok: true });
         }
 
-        // IMPORTAR LOTE DE PREGUNTAS (DESDE EXCEL/CSV O MANUAL) A UNA SESIÓN, MÓDULO O SIMULADOR OECE
+        // =========================================================================
+        // IMPORTAR, EDITAR Y ELIMINAR PREGUNTAS (SIMULADOR OECE O CUESTIONARIOS)
+        // =========================================================================
         if (accion === "IMPORTAR_PREGUNTAS_LOTE") {
+            const listaPreguntas: any[] = Array.isArray(datos.preguntas)
+                ? datos.preguntas
+                : [];
+
+            if (listaPreguntas.length === 0) {
+                return NextResponse.json(
+                    { error: "No se encontraron preguntas válidas para importar." },
+                    { status: 400 }
+                );
+            }
+
+            const muestra = String(listaPreguntas[0]?.enunciado || "");
+            if (muestra.startsWith("PK") && muestra.includes("\u0000")) {
+                return NextResponse.json(
+                    {
+                        error:
+                            "Subiste un archivo Excel (.xlsx). Guárdalo como 'CSV UTF-8 (delimitado por comas) (*.csv)' y vuelve a intentarlo.",
+                    },
+                    { status: 400 }
+                );
+            }
+
             let evaluacion = await prisma.evaluacion.findFirst({
                 where: {
                     ...(datos.leccionId ? { leccionId: datos.leccionId } : {}),
@@ -501,7 +617,9 @@ export async function POST(request: Request) {
             if (!evaluacion) {
                 evaluacion = await prisma.evaluacion.create({
                     data: {
-                        titulo: datos.tituloEvaluacion || "Cuestionario Oficial",
+                        titulo:
+                            limpiarTextoUtf8(datos.tituloEvaluacion) ||
+                            "Cuestionario Oficial",
                         esSimulacroOECE: Boolean(datos.planSimulacroId),
                         cursoId: datos.cursoId || null,
                         moduloId: datos.moduloId || null,
@@ -512,47 +630,50 @@ export async function POST(request: Request) {
                 });
             }
 
-            const listaPreguntas: any[] = Array.isArray(datos.preguntas)
-                ? datos.preguntas
-                : [];
+            const existentesCount = await prisma.preguntaEvaluacion.count({
+                where: { evaluacionId: evaluacion.id },
+            });
+
             let creadas = 0;
 
             for (const p of listaPreguntas) {
-                if (!p.enunciado) continue;
-                const correcta = String(p.correcta || "A")
-                    .trim()
-                    .toUpperCase();
+                const enunciadoLimpio = limpiarTextoUtf8(p.enunciado);
+                if (!enunciadoLimpio) continue;
+
+                const correcta = limpiarTextoUtf8(p.correcta || "A").toUpperCase();
                 await prisma.preguntaEvaluacion.create({
                     data: {
                         evaluacionId: evaluacion.id,
-                        enunciado: String(p.enunciado).trim(),
-                        categoriaTematica: p.categoriaTematica || "General",
-                        referenciaNormativa: p.referenciaNormativa || "",
-                        explicacionSolucion: p.explicacionSolucion || "",
+                        enunciado: enunciadoLimpio,
+                        categoriaTematica:
+                            limpiarTextoUtf8(p.categoriaTematica) || "General",
+                        referenciaNormativa: limpiarTextoUtf8(p.referenciaNormativa),
+                        explicacionSolucion: limpiarTextoUtf8(p.explicacionSolucion),
                         esPreguntaDemo: Boolean(p.esPreguntaDemo),
+                        orden: existentesCount + creadas + 1,
                         opciones: {
                             create: [
                                 {
                                     letraOpcion: "A",
-                                    textoOpcion: String(p.opcionA || "Opción A"),
+                                    textoOpcion: limpiarTextoUtf8(p.opcionA) || "Opción A",
                                     esCorrecta: correcta === "A",
                                     orden: 1,
                                 },
                                 {
                                     letraOpcion: "B",
-                                    textoOpcion: String(p.opcionB || "Opción B"),
+                                    textoOpcion: limpiarTextoUtf8(p.opcionB) || "Opción B",
                                     esCorrecta: correcta === "B",
                                     orden: 2,
                                 },
                                 {
                                     letraOpcion: "C",
-                                    textoOpcion: String(p.opcionC || "Opción C"),
+                                    textoOpcion: limpiarTextoUtf8(p.opcionC) || "Opción C",
                                     esCorrecta: correcta === "C",
                                     orden: 3,
                                 },
                                 {
                                     letraOpcion: "D",
-                                    textoOpcion: String(p.opcionD || "Opción D"),
+                                    textoOpcion: limpiarTextoUtf8(p.opcionD) || "Opción D",
                                     esCorrecta: correcta === "D",
                                     orden: 4,
                                 },
@@ -566,8 +687,85 @@ export async function POST(request: Request) {
             return NextResponse.json({ ok: true, creadas });
         }
 
+        if (accion === "EDITAR_PREGUNTA") {
+            if (!datos?.id) {
+                return NextResponse.json(
+                    { error: "Falta el ID de la pregunta a editar." },
+                    { status: 400 }
+                );
+            }
+
+            const enunciadoLimpio = limpiarTextoUtf8(datos.enunciado);
+            if (!enunciadoLimpio) {
+                return NextResponse.json(
+                    { error: "El enunciado no puede estar vacío." },
+                    { status: 400 }
+                );
+            }
+
+            const correcta = limpiarTextoUtf8(datos.correcta || "A").toUpperCase();
+
+            await prisma.preguntaEvaluacion.update({
+                where: { id: datos.id },
+                data: {
+                    enunciado: enunciadoLimpio,
+                    categoriaTematica:
+                        limpiarTextoUtf8(datos.categoriaTematica) || "General",
+                    referenciaNormativa: limpiarTextoUtf8(datos.referenciaNormativa),
+                    explicacionSolucion: limpiarTextoUtf8(datos.explicacionSolucion),
+                    esPreguntaDemo: Boolean(datos.esPreguntaDemo),
+                },
+            });
+
+            await prisma.opcionPregunta.deleteMany({
+                where: { preguntaId: datos.id },
+            });
+
+            await prisma.opcionPregunta.createMany({
+                data: [
+                    {
+                        preguntaId: datos.id,
+                        letraOpcion: "A",
+                        textoOpcion: limpiarTextoUtf8(datos.opcionA) || "Opción A",
+                        esCorrecta: correcta === "A",
+                        orden: 1,
+                    },
+                    {
+                        preguntaId: datos.id,
+                        letraOpcion: "B",
+                        textoOpcion: limpiarTextoUtf8(datos.opcionB) || "Opción B",
+                        esCorrecta: correcta === "B",
+                        orden: 2,
+                    },
+                    {
+                        preguntaId: datos.id,
+                        letraOpcion: "C",
+                        textoOpcion: limpiarTextoUtf8(datos.opcionC) || "Opción C",
+                        esCorrecta: correcta === "C",
+                        orden: 3,
+                    },
+                    {
+                        preguntaId: datos.id,
+                        letraOpcion: "D",
+                        textoOpcion: limpiarTextoUtf8(datos.opcionD) || "Opción D",
+                        esCorrecta: correcta === "D",
+                        orden: 4,
+                    },
+                ],
+            });
+
+            return NextResponse.json({ ok: true });
+        }
+
+        if (accion === "ELIMINAR_PREGUNTA") {
+            await prisma.preguntaEvaluacion.delete({
+                where: { id: datos.id },
+            });
+            return NextResponse.json({ ok: true });
+        }
+
         // =========================================================================
-        // 3. TEMPORADAS Y SECCIONES (LISTAR, CREAR, EDITAR Y ELIMINAR)
+        // 3. TEMPORADAS Y SECCIONES (LISTAR, CREAR, EDITAR, INVITAR GMAIL Y ELIMINAR)
         // =========================================================================
         if (accion === "GUARDAR_TEMPORADA") {
             if (datos.id) {
@@ -609,7 +807,9 @@ export async function POST(request: Request) {
             if (datos.llevaDocente && correoDocente && correoDocente.includes("@")) {
                 const userDocente = await prisma.user.upsert({
                     where: { email: correoDocente },
-                    update: { rol: correoDocente === admin.email ? admin.rol : "PROFESOR" },
+                    update: {
+                        rol: correoDocente === admin.email ? admin.rol : "PROFESOR",
+                    },
                     create: {
                         email: correoDocente,
                         rol: "PROFESOR",
@@ -618,6 +818,32 @@ export async function POST(request: Request) {
                 });
                 docenteIdEncontrado = userDocente.id;
             }
+
+            const registrarInvitacionesGmail = async (seccionId: string) => {
+                if (!datos.correosInvitadosTexto) return;
+                const correos = String(datos.correosInvitadosTexto)
+                    .split(/[\n,;]+/)
+                    .map((c) => c.trim().toLowerCase())
+                    .filter((c) => c.includes("@"));
+
+                for (const correo of correos) {
+                    await prisma.invitacionSeccionCorreo.upsert({
+                        where: {
+                            seccionId_correoGmail: {
+                                seccionId,
+                                correoGmail: correo,
+                            },
+                        },
+                        update: {},
+                        create: {
+                            seccionId,
+                            correoGmail: correo,
+                            rolInvitado: "ESTUDIANTE",
+                            invitadoPorId: admin.id,
+                        },
+                    });
+                }
+            };
 
             if (datos.id) {
                 const secEditada = await prisma.seccionCursoTemporada.update({
@@ -663,6 +889,8 @@ export async function POST(request: Request) {
                         data: { seccionId: secEditada.id, planSimulacroId },
                     });
                 }
+
+                await registrarInvitacionesGmail(secEditada.id);
 
                 return NextResponse.json({ ok: true, seccion: secEditada });
             }
@@ -729,6 +957,8 @@ export async function POST(request: Request) {
                 });
             }
 
+            await registrarInvitacionesGmail(seccion.id);
+
             return NextResponse.json({ ok: true, seccion });
         }
 
@@ -738,7 +968,10 @@ export async function POST(request: Request) {
         }
 
         if (accion === "GUARDAR_ADECUACION_SESIONES_SECCION") {
-            for (const item of datos.sesionesConfig || []) {
+            const items: any[] = Array.isArray(datos.sesionesConfig)
+                ? datos.sesionesConfig
+                : [];
+            for (const item of items) {
                 await prisma.sesionSeccionConfig.update({
                     where: { id: item.id },
                     data: {
@@ -750,6 +983,15 @@ export async function POST(request: Request) {
                     },
                 });
             }
+
+            if (datos.seccionId) {
+                const habilitadas = items.filter((i) => i.habilitada).length;
+                await prisma.seccionCursoTemporada.update({
+                    where: { id: datos.seccionId },
+                    data: { cantidadSesionesHabilitadas: habilitadas },
+                });
+            }
+
             return NextResponse.json({ ok: true });
         }
 
@@ -783,7 +1025,13 @@ export async function POST(request: Request) {
         }
 
         if (accion === "ELIMINAR_MEMBRESIA") {
-            await prisma.planSuscripcionCatalogo.delete({ where: { id: datos.id } });
+            const mem = await prisma.planSuscripcionCatalogo.findUnique({
+                where: { id: datos.id },
+            });
+            if (mem) {
+                await prisma.planSuscripcionCatalogo.delete({ where: { id: datos.id } });
+                await eliminarArchivoLocal(mem.imagenPortada);
+            }
             return NextResponse.json({ ok: true });
         }
 
@@ -820,7 +1068,6 @@ export async function POST(request: Request) {
                     create: dataBase,
                 });
 
-            // Actualizar checkboxes de Suscripciones / Membresías vinculadas
             await prisma.simuladorMembresiaPermitida.deleteMany({
                 where: { planSimulacroId: simulador.id },
             });
@@ -830,7 +1077,6 @@ export async function POST(request: Request) {
                 });
             }
 
-            // Actualizar checkboxes de Cursos vinculados
             await prisma.simuladorCursoVinculado.deleteMany({
                 where: { planSimulacroId: simulador.id },
             });
@@ -844,7 +1090,13 @@ export async function POST(request: Request) {
         }
 
         if (accion === "ELIMINAR_SIMULADOR") {
-            await prisma.planSimulacroOECE.delete({ where: { id: datos.id } });
+            const sim = await prisma.planSimulacroOECE.findUnique({
+                where: { id: datos.id },
+            });
+            if (sim) {
+                await prisma.planSimulacroOECE.delete({ where: { id: datos.id } });
+                await eliminarArchivoLocal(sim.imagenPortada);
+            }
             return NextResponse.json({ ok: true });
         }
 
@@ -863,7 +1115,8 @@ export async function POST(request: Request) {
             const lote = await prisma.loteMigracionExcel.create({
                 data: {
                     nombreArchivoOriginal:
-                        datos.nombreArchivo || `Migracion-${new Date().toISOString().slice(0, 10)}`,
+                        limpiarTextoUtf8(datos.nombreArchivo) ||
+                        `Migracion-${new Date().toISOString().slice(0, 10)}`,
                     ejecutadoPorId: admin.id,
                     totalFilasProcesadas: filas.length,
                 },
@@ -873,8 +1126,8 @@ export async function POST(request: Request) {
             let certificadosImportados = 0;
 
             for (const f of filas) {
-                const cursoNombre = String(f.curso || "").replace(/^"|"$/g, "").trim();
-                const codigoCert = String(f.codigo || "").trim();
+                const cursoNombre = limpiarTextoUtf8(f.curso).replace(/^"|"$/g, "");
+                const codigoCert = limpiarTextoUtf8(f.codigo);
                 if (!cursoNombre || !codigoCert) continue;
 
                 const { nombreCompleto: nombreAlumno, dni: dniAlumno } =
@@ -884,7 +1137,6 @@ export async function POST(request: Request) {
 
                 const correoGenerado = `${dniAlumno.toLowerCase()}@migrado.aulaprofesional.pe`;
 
-                // Buscamos al estudiante por DNI o creamos su cuenta automática con su DNI
                 let usuarioAlumno = await prisma.user.findUnique({
                     where: { dni: dniAlumno },
                 });
@@ -911,9 +1163,13 @@ export async function POST(request: Request) {
                     usuariosCreados++;
                 }
 
-                const horas = parseInt(String(f.horas || "40"), 10) || 40;
+                const horas = parseInt(limpiarTextoUtf8(f.horas) || "40", 10) || 40;
                 const fechaIni = parseFechaPeru(f.fechaInicio);
                 const fechaFin = parseFechaPeru(f.fechaFin);
+                const categoriaOrig =
+                    limpiarTextoUtf8(f.categoria) || "Curso de Especialización";
+                const tipoHorasOrig = limpiarTextoUtf8(f.tipoHoras) || "Lectivas";
+                const estadoNorm = limpiarTextoUtf8(f.estado || "Activo").toLowerCase();
 
                 await prisma.certificado.upsert({
                     where: { codigoUnico: codigoCert },
@@ -921,19 +1177,19 @@ export async function POST(request: Request) {
                         dniTitular: dniAlumno,
                         nombreCompletoTitular: nombreAlumno,
                         nombreProgramaImpreso: cursoNombre,
-                        temporadaNombreImpreso: f.categoria || "Curso de Especialización",
+                        temporadaNombreImpreso: categoriaOrig,
                         seccionNombreImpreso: `Docente: ${nombreDocente}`,
                         horasAcademicas: horas,
                         fechaInicioCurso: fechaIni,
                         fechaTerminoCurso: fechaFin,
                         esMigradoExcel: true,
-                        anulado: String(f.estado || "Activo").toLowerCase() === "anulado",
+                        anulado: estadoNorm === "anulado",
                         detalleModulosYNotasReverso: {
                             esSoloAnversoHistorico: true,
-                            categoriaOriginal: f.categoria || "Curso de Especialización",
+                            categoriaOriginal: categoriaOrig,
                             docenteOriginal: nombreDocente,
                             dniDocenteOriginal: dniDocente,
-                            tipoHorasOriginal: f.tipoHoras || "Lectivas",
+                            tipoHorasOriginal: tipoHorasOrig,
                         },
                     },
                     create: {
@@ -943,7 +1199,7 @@ export async function POST(request: Request) {
                         dniTitular: dniAlumno,
                         nombreCompletoTitular: nombreAlumno,
                         nombreProgramaImpreso: cursoNombre,
-                        temporadaNombreImpreso: f.categoria || "Curso de Especialización",
+                        temporadaNombreImpreso: categoriaOrig,
                         seccionNombreImpreso: `Docente: ${nombreDocente}`,
                         horasAcademicas: horas,
                         fechaInicioCurso: fechaIni,
@@ -952,13 +1208,13 @@ export async function POST(request: Request) {
                         esMigradoExcel: true,
                         loteMigracionId: lote.id,
                         urlVerificacionPublica: `/verificar/${encodeURIComponent(codigoCert)}`,
-                        anulado: String(f.estado || "Activo").toLowerCase() === "anulado",
+                        anulado: estadoNorm === "anulado",
                         detalleModulosYNotasReverso: {
                             esSoloAnversoHistorico: true,
-                            categoriaOriginal: f.categoria || "Curso de Especialización",
+                            categoriaOriginal: categoriaOrig,
                             docenteOriginal: nombreDocente,
                             dniDocenteOriginal: dniDocente,
-                            tipoHorasOriginal: f.tipoHoras || "Lectivas",
+                            tipoHorasOriginal: tipoHorasOrig,
                         },
                     },
                 });
@@ -977,7 +1233,45 @@ export async function POST(request: Request) {
                 certificadosImportados,
             });
         }
+        if (accion === "BUSCAR_CERTIFICADOS") {
+            const q = limpiarTextoUtf8(datos?.q || "");
+            const tipo = String(datos?.tipo || "TODOS").toUpperCase();
+            const pagina = Math.max(1, Number(datos?.pagina || 1));
+            const porPagina = Math.min(50, Math.max(10, Number(datos?.porPagina || 30)));
 
+            const where: any = {};
+
+            if (tipo === "MIGRADOS") where.esMigradoExcel = true;
+            else if (tipo === "PLATAFORMA") where.esMigradoExcel = false;
+            else if (tipo === "ANULADOS") where.anulado = true;
+
+            if (q) {
+                where.OR = [
+                    { nombreCompletoTitular: { contains: q, mode: "insensitive" } },
+                    { dniTitular: { contains: q, mode: "insensitive" } },
+                    { codigoUnico: { contains: q, mode: "insensitive" } },
+                    { nombreProgramaImpreso: { contains: q, mode: "insensitive" } },
+                ];
+            }
+
+            const [totalFiltrado, certificados] = await Promise.all([
+                prisma.certificado.count({ where }),
+                prisma.certificado.findMany({
+                    where,
+                    orderBy: [{ fechaEmision: "desc" }, { codigoUnico: "desc" }],
+                    skip: (pagina - 1) * porPagina,
+                    take: porPagina,
+                }),
+            ]);
+
+            return NextResponse.json({
+                ok: true,
+                certificados,
+                totalFiltrado,
+                paginaActual: pagina,
+                totalPaginas: Math.max(1, Math.ceil(totalFiltrado / porPagina)),
+            });
+        }
         // =========================================================================
         // 6. PASARELA API, APROBACIÓN MANUAL DE PAGOS Y FINANZAS
         // =========================================================================
@@ -1005,7 +1299,8 @@ export async function POST(request: Request) {
             const pasarela = await prisma.configuracionPasarelaAutomatica.upsert({
                 where: { proveedor: datos.proveedor || "CULQI" },
                 update: {
-                    nombreVisible: datos.nombreVisible || "Pasarela de Pagos Tarjeta / Yape",
+                    nombreVisible:
+                        datos.nombreVisible || "Pasarela de Pagos Tarjeta / Yape",
                     habilitada: Boolean(datos.habilitada),
                     modoProduccion: Boolean(datos.modoProduccion),
                     publicKey: datos.publicKey || "",
@@ -1017,7 +1312,8 @@ export async function POST(request: Request) {
                 },
                 create: {
                     proveedor: datos.proveedor || "CULQI",
-                    nombreVisible: datos.nombreVisible || "Pasarela de Pagos Tarjeta / Yape",
+                    nombreVisible:
+                        datos.nombreVisible || "Pasarela de Pagos Tarjeta / Yape",
                     habilitada: Boolean(datos.habilitada),
                     modoProduccion: Boolean(datos.modoProduccion),
                     publicKey: datos.publicKey || "",
@@ -1065,6 +1361,7 @@ export async function POST(request: Request) {
                         ? datos.nuevoEmail.trim().toLowerCase()
                         : undefined,
                     rol: datos.nuevoRol || undefined,
+                    name: datos.nombres || undefined,
                     nombres: datos.nombres || undefined,
                     dni: datos.dni || undefined,
                 },
@@ -1072,7 +1369,10 @@ export async function POST(request: Request) {
             return NextResponse.json({ ok: true, usuario: usuarioActualizado });
         }
 
-        return NextResponse.json({ error: "Acción no reconocida" }, { status: 400 });
+        return NextResponse.json(
+            { error: "Acción no reconocida" },
+            { status: 400 }
+        );
     } catch (error: any) {
         console.error("Error POST /api/admin/configuracion:", error);
         return NextResponse.json(

@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight, ArrowRight, PlayCircle } from "lucide-react";
 
 export interface SliderItemPortada {
@@ -26,14 +27,26 @@ function esUrlVideo(url: string) {
     );
 }
 
+// Convierte enlaces antiguos con # a las nuevas rutas dedicadas
+function resolverEnlaceSlider(enlace?: string | null, fallback = "/cursos") {
+    if (!enlace) return fallback;
+    const e = enlace.trim();
+    if (e === "#cursos-y-diplomados") return "/cursos";
+    if (e === "#simulador-oece") return "/simulador-oece";
+    if (e === "#membresias") return "/membresias";
+    return e;
+}
+
 export default function HeroSliderPortada({
     sliders,
     nombreEmpresa,
     slogan,
+    cubrirHeader = true,
 }: {
     sliders: SliderItemPortada[];
     nombreEmpresa: string;
     slogan?: string | null;
+    cubrirHeader?: boolean;
 }) {
     const [indiceActivo, setIndiceActivo] = useState(0);
 
@@ -41,14 +54,20 @@ export default function HeroSliderPortada({
         if (sliders.length <= 1) return;
         const intervalo = setInterval(() => {
             setIndiceActivo((prev) => (prev + 1) % sliders.length);
-        }, 6500);
+        }, 7000);
         return () => clearInterval(intervalo);
     }, [sliders.length]);
 
+    const claseCoberturaHeader = cubrirHeader
+        ? "-mt-[73px] pt-[125px] pb-20 sm:pt-[145px] sm:pb-24"
+        : "py-16 sm:py-24";
+
     if (sliders.length === 0) {
         return (
-            <section className="relative overflow-hidden bg-zinc-950 text-white border-b border-zinc-800">
-                <div className="mx-auto max-w-7xl px-4 py-16 sm:py-24 sm:px-6 lg:px-8">
+            <section
+                className={`relative overflow-hidden bg-zinc-950 text-white border-b border-zinc-800 ${claseCoberturaHeader}`}
+            >
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="max-w-3xl space-y-5">
                         <span className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-3.5 py-1 text-xs font-extrabold text-zinc-950">
                             FORMACIÓN PROFESIONAL • PERÚ
@@ -61,19 +80,25 @@ export default function HeroSliderPortada({
                             con certificación verificable mediante código QR.
                         </p>
                         <div className="flex flex-wrap gap-3 pt-2">
-                            <a
-                                href="#cursos-y-diplomados"
+                            <Link
+                                href="/cursos"
                                 className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-6 py-3.5 text-xs sm:text-sm font-extrabold text-zinc-950 shadow-lg hover:bg-amber-300 transition"
                             >
-                                <span>Explorar Cursos</span>
+                                <span>Explorar Cursos y Diplomados</span>
                                 <ArrowRight className="h-4 w-4" />
-                            </a>
-                            <a
-                                href="#simulador-oece"
+                            </Link>
+                            <Link
+                                href="/simulador-oece"
                                 className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition"
                             >
-                                <span>Simulador OECE</span>
-                            </a>
+                                <span>Ir al Simulador OECE</span>
+                            </Link>
+                            <Link
+                                href="/membresias"
+                                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition"
+                            >
+                                <span>Ver Membresías</span>
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -83,10 +108,20 @@ export default function HeroSliderPortada({
 
     const actual = sliders[indiceActivo] || sliders[0];
     const esVideo = esUrlVideo(actual.imagenFondoUrl);
+    const hrefPrincipal = resolverEnlaceSlider(
+        actual.enlaceBotonPrincipal,
+        "/cursos"
+    );
+    const hrefSecundario = resolverEnlaceSlider(
+        actual.enlaceBotonSecundario,
+        "/simulador-oece"
+    );
 
     return (
-        <section className="relative w-full min-h-[440px] sm:min-h-[520px] lg:min-h-[560px] overflow-hidden bg-zinc-950 text-white flex items-center">
-            {/* Fondo Full-Bleed: Video o Imagen */}
+        <section
+            className={`relative w-full min-h-[520px] sm:min-h-[600px] lg:min-h-[640px] overflow-hidden bg-zinc-950 text-white flex items-center ${claseCoberturaHeader}`}
+        >
+            {/* Fondo Full-Bleed: Video MP4/WebM o Imagen que sube detrás de la barra superior */}
             <div className="absolute inset-0 z-0">
                 {esVideo ? (
                     <video
@@ -106,13 +141,12 @@ export default function HeroSliderPortada({
                         className="h-full w-full object-cover object-center transition-all duration-700"
                     />
                 )}
-                {/* Degradado oscuro profesional para legibilidad perfecta en PC y celular */}
-                <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/90 via-zinc-950/65 to-zinc-950/30" />
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/20" />
             </div>
 
-            {/* Contenido sobre el Slider */}
-            <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+            {/* Contenido sobre el Video / Imagen */}
+            <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="max-w-2xl space-y-5">
                     {actual.etiquetaSuperior && (
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-zinc-950 shadow">
@@ -132,27 +166,26 @@ export default function HeroSliderPortada({
                     )}
 
                     <div className="flex flex-wrap gap-3 pt-2">
-                        <a
-                            href={actual.enlaceBotonPrincipal || "#cursos-y-diplomados"}
+                        <Link
+                            href={hrefPrincipal}
                             className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-6 py-3.5 text-xs sm:text-sm font-extrabold text-zinc-950 shadow-xl hover:bg-amber-300 transition"
                         >
                             <span>{actual.textoBotonPrincipal || "Explorar cursos"}</span>
                             <ArrowRight className="h-4 w-4" />
-                        </a>
+                        </Link>
 
-                        {actual.textoBotonSecundario && actual.enlaceBotonSecundario && (
-                            <a
-                                href={actual.enlaceBotonSecundario}
+                        {actual.textoBotonSecundario && (
+                            <Link
+                                href={hrefSecundario}
                                 className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 backdrop-blur-sm px-6 py-3.5 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition"
                             >
                                 <span>{actual.textoBotonSecundario}</span>
-                            </a>
+                            </Link>
                         )}
                     </div>
                 </div>
             </div>
 
-            {/* Flechas de navegación y Puntos (solo si hay más de 1 slider) */}
             {sliders.length > 1 && (
                 <>
                     <button
@@ -179,7 +212,7 @@ export default function HeroSliderPortada({
                         <ChevronRight className="h-5 w-5" />
                     </button>
 
-                    <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
                         {sliders.map((s, i) => (
                             <button
                                 key={s.id}
@@ -187,8 +220,8 @@ export default function HeroSliderPortada({
                                 aria-label={`Ir al slide ${i + 1}`}
                                 onClick={() => setIndiceActivo(i)}
                                 className={`h-2.5 rounded-full transition-all ${i === indiceActivo
-                                        ? "w-8 bg-amber-400"
-                                        : "w-2.5 bg-white/40 hover:bg-white/75"
+                                    ? "w-8 bg-amber-400"
+                                    : "w-2.5 bg-white/40 hover:bg-white/75"
                                     }`}
                             />
                         ))}

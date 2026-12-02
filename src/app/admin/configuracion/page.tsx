@@ -110,6 +110,7 @@ export default function AdminConfiguracionPage() {
     const [certificadosRecientes, setCertificadosRecientes] = useState<any[]>([]);
     const [totalCertificadosCount, setTotalCertificadosCount] =
         useState<number>(0);
+    const [lotesMigracion, setLotesMigracion] = useState<any[]>([]);
     const [usuarios, setUsuarios] = useState<any[]>([]);
 
     async function cargarDatos() {
@@ -131,6 +132,7 @@ export default function AdminConfiguracionPage() {
             setOperacionesPago(data.operacionesPago || []);
             setCertificadosRecientes(data.certificadosRecientes || []);
             setTotalCertificadosCount(data.totalCertificadosCount || 0);
+            setLotesMigracion(data.lotesMigracion || []);
             setUsuarios(data.usuarios || []);
         } catch (e) {
             console.error("Error cargando datos:", e);
@@ -224,8 +226,8 @@ export default function AdminConfiguracionPage() {
                                         setSubTabActiva(SUBSECCIONES_POR_MODULO[mod][0].id);
                                     }}
                                     className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition ${activo
-                                            ? "bg-white text-zinc-950 font-extrabold shadow-sm"
-                                            : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                                        ? "bg-white text-zinc-950 font-extrabold shadow-sm"
+                                        : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
                                         }`}
                                 >
                                     <Icon className="h-4 w-4 shrink-0" />
@@ -273,8 +275,8 @@ export default function AdminConfiguracionPage() {
                                 key={sub.id}
                                 onClick={() => setSubTabActiva(sub.id)}
                                 className={`rounded-lg px-4 py-2 text-xs font-bold transition ${subTabActiva === sub.id
-                                        ? "bg-zinc-950 text-white"
-                                        : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                                    ? "bg-zinc-950 text-white"
+                                    : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
                                     }`}
                             >
                                 {sub.label}
@@ -330,13 +332,8 @@ export default function AdminConfiguracionPage() {
                         <TabMigracionCertificados
                             certificadosRecientes={certificadosRecientes}
                             totalCertificadosCount={totalCertificadosCount}
-                            onImportarLote={(filas, nombreArchivo) =>
-                                ejecutarAccion(
-                                    "IMPORTAR_CERTIFICADOS_EXCEL",
-                                    { filas, nombreArchivo },
-                                    `${filas.length} certificados importados con QR y cuenta por DNI`
-                                )
-                            }
+                            lotesMigracion={lotesMigracion}
+                            onRecargarDatos={cargarDatos}
                         />
                     )}
 
